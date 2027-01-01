@@ -14,6 +14,8 @@ PURPOSE.
 
 #include <medVtkFibersDataPluginExport.h>
 #include <vtkXMLCompositeDataReader.h>
+#include <vtkVersionMacros.h>
+#include <string>
 
 class vtkFiberDataSet;
 class vtkPolyData;
@@ -44,6 +46,20 @@ protected:
     virtual const char* GetDataSetName();
 
     virtual int FillOutputPortInformation(int, vtkInformation* info);
+
+    // VTK 9.7 added two pure virtuals to vtkXMLCompositeDataReader that did not
+    // exist in 9.6 at all: CreateMetaData() and SyncCompositeDataArraySelections().
+    // Without overrides this class is abstract and cannot be instantiated
+    // ("invalid new-expression of abstract class type").
+    //
+    // Both back new composite-metadata / array-selection-syncing features that
+    // this reader never participated in, so empty bodies reproduce exactly the
+    // behaviour it had under VTK 9.6.
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 7, 0)
+    void CreateMetaData(vtkXMLDataElement*) override {}
+    void SyncCompositeDataArraySelections(
+        vtkCompositeDataSet*, vtkXMLDataElement*, const std::string&) override {}
+#endif
 
     virtual int RequestDataObject(vtkInformation* request,
                                   vtkInformationVector** inputVector,
